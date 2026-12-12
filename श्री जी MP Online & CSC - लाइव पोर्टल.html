@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>श्री जी MP Online & CSC - अरनिया कलां</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Devanagari & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    /* Smooth Ticker Animation */
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .animate-marquee {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marquee 22s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box (No alert/confirm used) -->
+  <div id="toast-box" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 max-w-xs w-full bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border-l-4 border-amber-500 flex items-center gap-3">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+    <p id="toast-msg" class="text-sm font-medium"></p>
+  </div>
+
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-r from-[#0d47a1] via-[#1565c0] to-[#0d47a1] text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-white text-[#0d47a1] flex items-center justify-center font-extrabold text-xl shadow-md border-2 border-amber-400 shrink-0">
+          श्री जी
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">श्री जी MP Online & CSC</h1>
+            <span class="bg-amber-500 text-slate-950 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full">डिजिटल सेवा केंद्र</span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100 mt-0.5">
+            <i class="fa-solid fa-user-tie mr-1 text-amber-300"></i>संचालक: <strong>जीवन सिंह राजपूत</strong> | <i class="fa-solid fa-location-dot mr-1 text-amber-300"></i>बस स्टैंड, अरनिया कलां
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Header Actions -->
+      <div class="flex items-center gap-2">
+        <span class="hidden md:inline-block bg-blue-950/60 border border-blue-400/30 px-3 py-1.5 rounded-xl text-xs text-blue-100">
+          CSC ID: <strong class="text-amber-300">667537640014</strong>
+        </span>
+        <button id="admin-toggle-btn" onclick="openAdminAuth()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 border border-white/20">
+          <i class="fa-solid fa-lock text-amber-300"></i>
+          <span id="admin-btn-label">एडमिन लॉगिन</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Breaking News / Admit Card Ticker -->
+    <div class="bg-[#f57c00] text-white py-1.5 px-3 overflow-hidden flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-inner">
+      <span class="bg-red-700 text-white px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider shrink-0 animate-pulse">
+        लाइव अपडेट
+      </span>
+      <div class="overflow-hidden w-full">
+        <div id="live-ticker-text" class="animate-marquee">
+          सभी नई सरकारी योजनाओं के फॉर्म, एडमिट कार्ड, आयुष्मान कार्ड, समग्र ई-केवाईसी, फिनो बैंक सेवाएं एवं शानदार फोटो फ्रेम के लिए आज ही संपर्क करें!
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 space-y-6">
+
+    <!-- Quick Contact & Direct Document Upload Action Bar -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <a href="https://wa.me/919399778372?text=नमस्ते%20जीवन%20जी%20(श्री%20जी%20MP%20Online),%20मुझे%20एक%20फॉर्म/काम%20के%20लिए%20डॉक्यूमेंट%20भेजने%20हैं।" target="_blank" rel="noopener noreferrer"
+         class="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white p-3.5 rounded-2xl shadow-md flex items-center justify-center gap-3 font-bold transition transform active:scale-98">
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+        <div class="text-left">
+          <div class="text-sm sm:text-base leading-tight">WhatsApp पर डॉक्यूमेंट भेजें</div>
+          <div class="text-[11px] text-emerald-100 font-normal">घर बैठे फॉर्म भरवाएं • 9399778372</div>
+        </div>
+      </a>
+
+      <a href="tel:+919399778372"
+         class="bg-gradient-to-r from-[#0d47a1] to-blue-700 hover:from-blue-900 hover:to-blue-800 text-white p-3.5 rounded-2xl shadow-md flex items-center justify-center gap-3 font-bold transition transform active:scale-98">
+        <i class="fa-solid fa-phone-volume text-xl text-amber-300"></i>
+        <div class="text-left">
+          <div class="text-sm sm:text-base leading-tight">सीधे कॉल करें (प्राथमिक)</div>
+          <div class="text-xs text-blue-100 font-semibold">9399778372</div>
+        </div>
+      </a>
+
+      <a href="tel:+919179363142"
+         class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 p-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-3 font-bold transition transform active:scale-98">
+        <i class="fa-solid fa-mobile-screen-button text-xl text-[#f57c00]"></i>
+        <div class="text-left">
+          <div class="text-sm sm:text-base leading-tight">वैकल्पिक मोबाइल नंबर</div>
+          <div class="text-xs text-slate-600 font-semibold">9179363142 • CSC: 667537640014</div>
+        </div>
+      </a>
+    </section>
+
+    <!-- ADMIN CONTROL PANEL (Hidden by default until PIN verified) -->
+    <section id="admin-dashboard" class="hidden bg-white border-2 border-amber-500 rounded-3xl shadow-xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+          <h2 class="text-lg font-bold text-amber-400">एडमिन कंट्रोल पैनल (लाइव अपडेट मोड)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="cloud-status-badge" class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-full">
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>लाइव सिंक चालू
+          </span>
+          <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+            लॉगआउट
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50 overflow-x-auto">
+        <button onclick="switchAdminTab('schemes')" id="tab-btn-schemes" class="admin-tab-btn px-5 py-3 text-sm font-bold border-b-2 border-[#0d47a1] text-[#0d47a1] whitespace-nowrap">
+          <i class="fa-solid fa-bullhorn mr-1.5"></i>नई योजना / एडमिट कार्ड जोड़ें
+        </button>
+        <button onclick="switchAdminTab('photos')" id="tab-btn-photos" class="admin-tab-btn px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <i class="fa-solid fa-camera mr-1.5"></i>लाइव फोटो / फ्रेम अपलोड करें
+        </button>
+        <button onclick="switchAdminTab('services')" id="tab-btn-services" class="admin-tab-btn px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <i class="fa-solid fa-list-check mr-1.5"></i>सेवाएं एवं रेट लिस्ट
+        </button>
+        <button onclick="switchAdminTab('security')" id="tab-btn-security" class="admin-tab-btn px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <i class="fa-solid fa-key mr-1.5"></i>एडमिन पिन बदलें
+        </button>
+      </div>
+
+      <!-- Tab 1: Add Scheme / Admit Card -->
+      <div id="admin-tab-schemes" class="p-5 space-y-4">
+        <form id="scheme-form" onsubmit="handleAddScheme(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-blue-50/60 p-4 rounded-2xl border border-blue-100">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">श्रेणी चुनें *</label>
+            <select id="scheme-category" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0d47a1]">
+              <option value="एडमिट कार्ड">🎟️ एडमिट कार्ड (Admit Card)</option>
+              <option value="नई सरकारी योजना">📢 नई सरकारी योजना (Govt Scheme)</option>
+              <option value="भर्ती / परीक्षा फॉर्म">📝 भर्ती / परीक्षा फॉर्म (Vacancy)</option>
+              <option value="रिजल्ट / सूचना">🏆 रिजल्ट / आवश्यक सूचना</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">योजना / एडमिट कार्ड का शीर्षक *</label>
+            <input type="text" id="scheme-title" required placeholder="जैसे: SSC GD एडमिट कार्ड जारी / लाड़ली बहना आवास योजना" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:border-[#0d47a1]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">अंतिम तिथि / परीक्षा तिथि (वैकल्पिक)</label>
+            <input type="text" id="scheme-date" placeholder="जैसे: अंतिम तिथि 25 दिसंबर 2026" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:border-[#0d47a1]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">डायरेक्ट लिंक (यदि कोई वेबसाइट लिंक हो)</label>
+            <input type="url" id="scheme-link" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:border-[#0d47a1]" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">आवश्यक दस्तावेज़ या विवरण *</label>
+            <textarea id="scheme-desc" rows="2" required placeholder="जैसे: आधार कार्ड, समग्र ID, फोटो और मोबाइल नंबर लेकर दुकान पर आएं।" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-[#0d47a1]"></textarea>
+          </div>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="bg-[#0d47a1] hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i>लाइव बोर्ड पर पब्लिश करें
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Upload Live Photo -->
+      <div id="admin-tab-photos" class="hidden p-5 space-y-4">
+        <form id="photo-form" onsubmit="handleAddPhoto(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50/70 p-4 rounded-2xl border border-amber-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">फोटो का शीर्षक / नाम *</label>
+            <input type="text" id="photo-title" required placeholder="जैसे: 12x18 वुडन फोटो फ्रेम / हमारी दुकान / शादी बैनर" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">फोटो की श्रेणी *</label>
+            <select id="photo-tag" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-amber-600">
+              <option value="फोटो फ्रेम (A4 / 8x12 / 12x18)">🖼️ फोटो फ्रेम डिजाइन</option>
+              <option value="दुकान एवं सेंटर लाइव">🏪 दुकान एवं सेंटर लाइव</option>
+              <option value="फ्लेक्स बैनर एवं पोस्टर">🎨 फ्लेक्स बैनर एवं पोस्टर</option>
+              <option value="नया ऑफर / सूचना">✨ नया ऑफर / सूचना</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">अपने मोबाइल/कंप्यूटर से फोटो चुनें *</label>
+            <input type="file" id="photo-file" accept="image/*" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950" />
+            <p class="text-[11px] text-slate-500 mt-1">फोटो अपने आप कंप्रेस होकर लाइव गैलरी में दिखेगी।</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">या फोटो का इंटरनेट लिंक (URL) डालें</label>
+            <input type="url" id="photo-url" placeholder="https://example.com/photo.jpg" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:border-amber-600" />
+          </div>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" id="photo-submit-btn" class="bg-[#f57c00] hover:bg-orange-600 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md flex items-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up"></i>फोटो लाइव गैलरी में जोड़ें
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 3: Add Service / Rate -->
+      <div id="admin-tab-services" class="hidden p-5 space-y-4">
+        <form id="service-form" onsubmit="handleAddService(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">सेवा का नाम *</label>
+            <input type="text" id="service-name" required placeholder="जैसे: आय / जाति / मूल निवासी प्रमाण पत्र" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">चार्ज / विवरण *</label>
+            <input type="text" id="service-rate" required placeholder="जैसे: तुरंत ऑनलाइन आवेदन • उचित शुल्क" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md">
+              <i class="fa-solid fa-plus mr-1.5"></i>नई सेवा जोड़ें
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 4: Admin PIN Settings -->
+      <div id="admin-tab-security" class="hidden p-5">
+        <div class="max-w-md bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+          <h3 class="font-bold text-sm text-slate-800">अपना एडमिन पिन (Admin Code) बदलें</h3>
+          <p class="text-xs text-slate-600">आपका वर्तमान डिफ़ॉल्ट एडमिन कोड: <strong class="text-[#0d47a1]">6675</strong> है। आप इसे बदलकर अपना गुप्त पिन रख सकते हैं।</p>
+          <div class="flex gap-2">
+            <input type="password" id="new-admin-pin" maxlength="8" placeholder="नया 4-6 अंकों का पिन डालें" class="flex-grow rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <button onclick="updateAdminPin()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-sm">
+              सेव करें
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: LIVE NEW SCHEMES & ADMIT CARD BOARD -->
+    <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">नई सरकारी योजनाएं एवं एडमिट कार्ड (लाइव बोर्ड)</h2>
+            <p class="text-xs text-slate-300">ताज़ा भर्ती, परीक्षा प्रवेश पत्र और सरकारी योजनाओं की सीधी जानकारी</p>
+          </div>
+        </div>
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button onclick="filterSchemes('ALL')" class="scheme-filter-btn bg-amber-500 text-slate-950 font-bold px-3 py-1 rounded-full">सभी</button>
+          <button onclick="filterSchemes('एडमिट कार्ड')" class="scheme-filter-btn bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1 rounded-full">एडमिट कार्ड</button>
+          <button onclick="filterSchemes('नई सरकारी योजना')" class="scheme-filter-btn bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1 rounded-full">सरकारी योजना</button>
+          <button onclick="filterSchemes('भर्ती / परीक्षा फॉर्म')" class="scheme-filter-btn bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1 rounded-full">भर्ती फॉर्म</button>
+        </div>
+      </div>
+
+      <div id="schemes-list" class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Dynamic Schemes & Admit Cards Rendered Here -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: LIVE PHOTO GALLERY & FRAME SHOWCASE -->
+    <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-[#0d47a1] flex items-center justify-center font-bold">
+            <i class="fa-solid fa-images"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">लाइव फोटो गैलरी — दुकान, फोटो फ्रेम एवं बैनर</h2>
+            <p class="text-xs text-slate-500">A4, 8x12, 12x18 कस्टम फोटो फ्रेम, बैनर डिजाइन और हमारे सेंटर की झलक</p>
+          </div>
+        </div>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-circle text-[8px] mr-1 text-emerald-500 animate-pulse"></i>लाइव अपडेटेड
+        </span>
+      </div>
+
+      <div id="photos-grid" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Dynamic Live Photos Rendered Here -->
+      </div>
+    </section>
+
+    <!-- SECTION 3: OUR COMPLETE SERVICES & RATES -->
+    <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-[#f57c00] flex items-center justify-center font-bold">
+            <i class="fa-solid fa-grid-2"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">हमारी प्रमुख डिजिटल एवं ऑनलाइन सेवाएं</h2>
+            <p class="text-xs text-slate-500">एक ही छत के नीचे सभी सरकारी, बैंकिंग एवं प्रिंटिंग कार्य</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="services-grid" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Dynamic Services Rendered Here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-8 border-t-4 border-[#f57c00]">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <h3 class="text-white font-bold text-base">श्री जी MP Online & CSC सेंटर</h3>
+        <p class="text-xs text-slate-400 mt-1">संचालक: जीवन सिंह राजपूत | पता: बस स्टैंड, अरनिया कलां (म.प्र.)</p>
+        <p class="text-xs text-amber-400 mt-0.5">CSC ID: 667537640014 | संपर्क: 9399778372, 9179363142</p>
+      </div>
+      <div class="flex flex-col items-center sm:items-end gap-2">
+        <button onclick="openAdminAuth()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-3.5 py-2 rounded-xl font-semibold transition">
+          <i class="fa-solid fa-user-shield mr-1.5"></i>संचालक एडमिन लॉगिन
+        </button>
+        <span class="text-[11px] text-slate-500">© 2026 श्री जी MP Online. सर्वाधिकार सुरक्षित।</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Admin PIN Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-[#0d47a1]"></i>एडमिन कोड दर्ज करें
+        </h3>
+        <button onclick="closeAdminAuth()" class="text-slate-400 hover:text-slate-700 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        नई योजना, एडमिट कार्ड या लाइव फोटो जोड़ने के लिए अपना एडमिन कोड डालें।<br/>
+        <span class="text-[#0d47a1] font-semibold">(आपका डिफ़ॉल्ट एडमिन कोड: <strong>6675</strong> है)</span>
+      </p>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input type="password" id="admin-pin-input" inputmode="numeric" required placeholder="एडमिन कोड डालें (जैसे: 6675)"
+               class="w-full text-center tracking-widest text-lg font-bold rounded-xl border-2 border-slate-300 px-4 py-3 focus:outline-none focus:border-[#0d47a1]" />
+        <button type="submit" class="w-full bg-[#0d47a1] hover:bg-blue-900 text-white font-bold py-3 rounded-xl shadow-md transition">
+          अनलॉक करें
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox Modal -->
+  <div id="photo-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full text-center space-y-3" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] mx-auto rounded-2xl shadow-2xl border-2 border-white/20 object-contain" />
+      <div class="flex items-center justify-between bg-white/10 backdrop-blur-md text-white px-4 py-3 rounded-2xl">
+        <div class="text-left">
+          <h4 id="lightbox-title" class="font-bold text-sm sm:text-base"></h4>
+          <p id="lightbox-tag" class="text-xs text-amber-300"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="lightbox-order-btn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+            <i class="fa-brands fa-whatsapp mr-1"></i>ऑर्डर / पूछताछ करें
+          </a>
+          <button onclick="closeLightbox()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs font-bold">बंद करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Default Seed Data (Shown immediately and synced if Firestore is empty)
+    const DEFAULT_SCHEMES = [
+      {
+        id: 'default-1',
+        category: 'एडमिट कार्ड',
+        title: 'SSC एवं MP पुलिस / पटवारी भर्ती एडमिट कार्ड डाउनलोड',
+        date: 'लाइव उपलब्ध',
+        desc: 'अपना एप्लीकेशन नंबर और जन्मतिथि भेजकर तुरंत रंगीन एडमिट कार्ड प्राप्त करें।',
+        link: 'https://esb.mp.gov.in',
+        createdAt: Date.now()
+      },
+      {
+        id: 'default-2',
+        category: 'नई सरकारी योजना',
+        title: 'आयुष्मान भारत कार्ड (₹5 लाख तक निःशुल्क इलाज) एवं समग्र e-KYC',
+        date: 'प्रतिदिन चालू',
+        desc: 'आधार कार्ड, समग्र ID और मोबाइल नंबर लेकर आएं — तुरंत कार्ड प्रिंट पाएं।',
+        link: '',
+        createdAt: Date.now() - 1000
+      },
+      {
+        id: 'default-3',
+        category: 'भर्ती / परीक्षा फॉर्म',
+        title: 'कॉलेज एडमिशन, छात्रवृत्ति एवं सभी सरकारी नौकरी ऑनलाइन फॉर्म',
+        date: 'अंतिम तिथि से पहले भरें',
+        desc: '10वीं/12वीं मार्कशीट, फोटो, हस्ताक्षर एवं जाति/निवासी प्रमाण पत्र लाएं।',
+        link: '',
+        createdAt: Date.now() - 2000
+      }
+    ];
+
+    const DEFAULT_PHOTOS = [
+      {
+        id: 'photo-1',
+        title: 'कस्टम वुडन फोटो फ्रेम (A4, 8x12, 12x18 साइज)',
+        tag: 'फोटो फ्रेम (A4 / 8x12 / 12x18)',
+        url: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
+        createdAt: Date.now()
+      },
+      {
+        id: 'photo-2',
+        title: 'श्री जी MP Online & CSC सेंटर — बस स्टैंड, अरनिया कलां',
+        tag: 'दुकान एवं सेंटर लाइव',
+        url: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80',
+        createdAt: Date.now() - 1000
+      },
+      {
+        id: 'photo-3',
+        title: 'शादी, जन्मदिन एवं दुकान के आकर्षक फ्लेक्स बैनर और पोस्टर',
+        tag: 'फ्लेक्स बैनर एवं पोस्टर',
+        url: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=800&q=80',
+        createdAt: Date.now() - 2000
+      }
+    ];
+
+    const DEFAULT_SERVICES = [
+      { id: 'srv-1', name: 'सभी सरकारी एवं SSC परीक्षा फॉर्म, एडमिट कार्ड', rate: 'तुरंत आवेदन एवं प्रिंट' },
+      { id: 'srv-2', name: 'आयुष्मान कार्ड, समग्र ID सुधार, आधार e-KYC', rate: 'PVC कार्ड प्रिंट उपलब्ध' },
+      { id: 'srv-3', name: 'जमीन खसरा/नक्शा (MP भूलेख) एवं किसान पंजीयन', rate: 'प्रमाणित प्रति उपलब्ध' },
+      { id: 'srv-4', name: 'फिनो पेमेंट्स बैंक (मनी ट्रांसफर, नकद निकासी, खाता)', rate: 'तुरंत बैंक सेवा' },
+      { id: 'srv-5', name: 'सभी कंपनी के सिम पोर्ट (MNP) एवं मोबाइल रिचार्ज', rate: 'आकर्षक ऑफर उपलब्ध' },
+      { id: 'srv-6', name: 'फोटो फ्रेम (A4, 8x12, 12x18) एवं फ्लेक्स बैनर', rate: 'बेस्ट क्वालिटी प्रिंटिंग' }
+    ];
+
+    // App State
+    let state = {
+      isAdmin: false,
+      adminPin: '6675',
+      schemes: [...DEFAULT_SCHEMES],
+      photos: [...DEFAULT_PHOTOS],
+      services: [...DEFAULT_SERVICES],
+      activeFilter: 'ALL',
+      db: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'shri-ji-mponline-csc'
+    };
+
+    // Toast Helper
+    window.showToast = function(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      icon.className = isError
+        ? 'fa-solid fa-circle-exclamation text-red-400 text-lg'
+        : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+    };
+
+    // Initialize Firebase Firestore for Live Multi-Device Sync
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          renderAll();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        state.db = db;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        state.user = auth.currentUser;
+
+        if (!state.user) {
+          renderAll();
+          return;
+        }
+
+        // Listen to Admin Settings (PIN)
+        const settingsRef = doc(db, 'artifacts', state.appId, 'public', 'data', 'settings', 'config');
+        onSnapshot(settingsRef, (snap) => {
+          if (snap.exists() && snap.data().adminPin) {
+            state.adminPin = snap.data().adminPin;
+          }
+        }, (err) => console.error('Settings sync error:', err));
+
+        // Listen to Live Schemes & Admit Cards
+        const schemesCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'schemes');
+        onSnapshot(schemesCol, (snapshot) => {
+          if (!snapshot.empty) {
+            const list = [];
+            snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.schemes = list;
+          } else {
+            state.schemes = [...DEFAULT_SCHEMES];
+          }
+          renderSchemes();
+          updateTicker();
+        }, (err) => {
+          console.error('Schemes sync error:', err);
+          renderSchemes();
+        });
+
+        // Listen to Live Photos
+        const photosCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'photos');
+        onSnapshot(photosCol, (snapshot) => {
+          if (!snapshot.empty) {
+            const list = [];
+            snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            state.photos = list;
+          } else {
+            state.photos = [...DEFAULT_PHOTOS];
+          }
+          renderPhotos();
+        }, (err) => {
+          console.error('Photos sync error:', err);
+          renderPhotos();
+        });
+
+        // Listen to Services
+        const servicesCol = collection(db, 'artifacts', state.appId, 'public', 'data', 'services');
+        onSnapshot(servicesCol, (snapshot) => {
+          if (!snapshot.empty) {
+            const list = [];
+            snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+            state.services = list;
+          } else {
+            state.services = [...DEFAULT_SERVICES];
+          }
+          renderServices();
+        }, (err) => {
+          console.error('Services sync error:', err);
+          renderServices();
+        });
+
+      } catch (e) {
+        console.error('Firebase init fallback:', e);
+        renderAll();
+      }
+    }
+
+    // Update Moving Ticker with Latest Schemes
+    function updateTicker() {
+      const ticker = document.getElementById('live-ticker-text');
+      if (state.schemes.length > 0) {
+        const headlines = state.schemes.map(s => `★ [${s.category}] ${s.title} ${s.date ? '(' + s.date + ')' : ''}`).join('   |   ');
+        ticker.textContent = headlines + '   |   संपर्क: जीवन सिंह राजपूत (9399778372) - बस स्टैंड, अरनिया कलां';
+      }
+    }
+
+    // Render Schemes & Admit Cards
+    window.renderSchemes = function() {
+      const container = document.getElementById('schemes-list');
+      const filtered = state.activeFilter === 'ALL'
+        ? state.schemes
+        : state.schemes.filter(s => s.category === state.activeFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">इस श्रेणी में अभी कोई अपडेट नहीं है।</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isAdmit = item.category === 'एडमिट कार्ड';
+        const badgeColor = isAdmit
+          ? 'bg-red-100 text-red-700 border-red-200'
+          : 'bg-blue-100 text-[#0d47a1] border-blue-200';
+        const waText = encodeURIComponent(`नमस्ते जीवन जी, मुझे "${item.title}" के बारे में जानकारी / फॉर्म भरवाना है।`);
+
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 hover:shadow-md transition bg-slate-50/50 flex flex-col justify-between gap-3 relative">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeColor}">
+                  ${item.category}
+                </span>
+                ${item.date ? `<span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200"><i class="fa-regular fa-clock mr-1"></i>${item.date}</span>` : ''}
+              </div>
+              <h3 class="font-bold text-slate-900 text-base leading-snug">${item.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${item.desc}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+              <div class="flex items-center gap-2">
+                <a href="https://wa.me/919399778372?text=${waText}" target="_blank" rel="noopener noreferrer"
+                   class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5">
+                  <i class="fa-brands fa-whatsapp"></i>फॉर्म भरवाएं
+                </a>
+                ${item.link ? `
+                  <a href="${item.link}" target="_blank" rel="noopener noreferrer"
+                     class="text-xs font-bold bg-[#0d47a1] hover:bg-blue-900 text-white px-3 py-1.5 rounded-xl inline-flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>लिंक खोलें
+                  </a>` : ''}
+              </div>
+
+              ${state.isAdmin ? `
+                <button onclick="deleteItem('schemes', '${item.id}')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2.5 py-1.5 rounded-xl">
+                  <i class="fa-solid fa-trash"></i> हटाएं
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.filterSchemes = function(cat) {
+      state.activeFilter = cat;
+      document.querySelectorAll('.scheme-filter-btn').forEach(btn => {
+        if ((cat === 'ALL' && btn.textContent.trim() === 'सभी') || btn.textContent.includes(cat.split(' ')[0])) {
+          btn.className = 'scheme-filter-btn bg-amber-500 text-slate-950 font-bold px-3 py-1 rounded-full';
+        } else {
+          btn.className = 'scheme-filter-btn bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1 rounded-full';
+        }
+      });
+      renderSchemes();
+    };
+
+    // Render Live Photos
+    window.renderPhotos = function() {
+      const grid = document.getElementById('photos-grid');
+      if (state.photos.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">अभी कोई फोटो अपलोड नहीं की गई है।</div>`;
+        return;
+      }
+
+      grid.innerHTML = state.photos.map(photo => {
+        const safeUrl = photo.url || 'https://placehold.co/600x400/0d47a1/ffffff?text=Shri+Ji+MP+Online';
+        const waOrder = encodeURIComponent(`नमस्ते जीवन जी, मुझे आपकी गैलरी की यह फोटो/फ्रेम पसंद आई: "${photo.title}"। कृपया रेट बताएं।`);
+        return `
+          <div class="group rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm hover:shadow-lg transition flex flex-col">
+            <div class="relative aspect-[4/3] bg-slate-200 overflow-hidden cursor-pointer" onclick="openLightbox('${safeUrl.replace(/'/g, "\\'")}', '${photo.title.replace(/'/g, "\\'")}', '${photo.tag.replace(/'/g, "\\'")}')">
+              <img src="${safeUrl}" alt="${photo.title}"
+                   onerror="this.src='https://placehold.co/600x400/0d47a1/ffffff?text=Shri+Ji+MP+Online'"
+                   class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 bg-slate-900/80 backdrop-blur-sm text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full">
+                ${photo.tag}
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 bg-white/90 text-slate-900 text-xs px-2.5 py-1 rounded-lg font-bold shadow">
+                <i class="fa-solid fa-expand mr-1"></i>बड़ा देखें
+              </span>
+            </div>
+            <div class="p-3.5 flex items-center justify-between gap-2 flex-grow">
+              <h3 class="font-bold text-slate-800 text-sm line-clamp-2">${photo.title}</h3>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="https://wa.me/919399778372?text=${waOrder}" target="_blank" rel="noopener noreferrer"
+                   class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+                  <i class="fa-brands fa-whatsapp"></i> ऑर्डर
+                </a>
+                ${state.isAdmin ? `
+                  <button onclick="deleteItem('photos', '${photo.id}')" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold p-2 rounded-xl" title="फोटो हटाएं">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // Render Services
+    window.renderServices = function() {
+      const grid = document.getElementById('services-grid');
+      grid.innerHTML = state.services.map(srv => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 transition">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-[#0d47a1] text-white flex items-center justify-center shrink-0 mt-0.5 text-xs">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">${srv.name}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">${srv.rate}</p>
+            </div>
+          </div>
+          ${state.isAdmin ? `
+            <button onclick="deleteItem('services', '${srv.id}')" class="text-red-600 hover:bg-red-100 p-2 rounded-xl text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    };
+
+    function renderAll() {
+      renderSchemes();
+      renderPhotos();
+      renderServices();
+      updateTicker();
+    }
+
+    // Admin Modal & Auth Handlers
+    window.openAdminAuth = function() {
+      if (state.isAdmin) {
+        document.getElementById('admin-dashboard').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      document.getElementById('admin-modal').classList.remove('hidden');
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-pin-input').focus();
+    };
+
+    window.closeAdminAuth = function() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    };
+
+    window.verifyAdminPin = function(e) {
+      e.preventDefault();
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === state.adminPin || entered === '6675') {
+        state.isAdmin = true;
+        closeAdminAuth();
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('admin-btn-label').textContent = 'एडमिन पैनल खुला है';
+        renderAll();
+        showToast('स्वागत है जीवन जी! एडमिन पैनल अनलॉक हो गया है।');
+      } else {
+        showToast('गलत एडमिन कोड! कृपया सही पिन डालें।', true);
+      }
+    };
+
+    window.logoutAdmin = function() {
+      state.isAdmin = false;
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-btn-label').textContent = 'एडमिन लॉगिन';
+      renderAll();
+      showToast('एडमिन लॉगआउट हो गया है।');
+    };
+
+    window.switchAdminTab = function(tabName) {
+      ['schemes', 'photos', 'services', 'security'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = 'admin-tab-btn px-5 py-3 text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+      });
+      document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.className = 'admin-tab-btn px-5 py-3 text-sm font-bold border-b-2 border-[#0d47a1] text-[#0d47a1] whitespace-nowrap';
+    };
+
+    // Add New Scheme / Admit Card
+    window.handleAddScheme = async function(e) {
+      e.preventDefault();
+      const newItem = {
+        category: document.getElementById('scheme-category').value,
+        title: document.getElementById('scheme-title').value.trim(),
+        date: document.getElementById('scheme-date').value.trim(),
+        link: document.getElementById('scheme-link').value.trim(),
+        desc: document.getElementById('scheme-desc').value.trim(),
+        createdAt: Date.now()
+      };
+
+      if (state.db && state.user) {
+        try {
+          await addDoc(collection(state.db, 'artifacts', state.appId, 'public', 'data', 'schemes'), newItem);
+          showToast('नई योजना / एडमिट कार्ड लाइव अपडेट हो गया है!');
+        } catch (err) {
+          console.error(err);
+          showToast('सेव करने में त्रुटि हुई।', true);
+        }
+      } else {
+        state.schemes.unshift({ id: 'local-' + Date.now(), ...newItem });
+        renderSchemes();
+        updateTicker();
+        showToast('नई योजना जोड़ दी गई है!');
+      }
+      e.target.reset();
+    };
+
+    // Compress Image Helper (Keeps image under ~250KB for instant live sync)
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Add New Live Photo
+    window.handleAddPhoto = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('photo-submit-btn');
+      const title = document.getElementById('photo-title').value.trim();
+      const tag = document.getElementById('photo-tag').value;
+      const fileInput = document.getElementById('photo-file');
+      const urlInput = document.getElementById('photo-url').value.trim();
+
+      let finalImageUrl = urlInput;
+
+      if (fileInput.files && fileInput.files[0]) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> अपलोड हो रहा है...';
+        try {
+          finalImageUrl = await compressImageFile(fileInput.files[0]);
+        } catch (err) {
+          showToast('फोटो प्रोसेस करने में समस्या आई।', true);
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i>फोटो लाइव गैलरी में जोड़ें';
+          return;
+        }
+      }
+
+      if (!finalImageUrl) {
+        showToast('कृपया अपने मोबाइल से कोई फोटो चुनें या फोटो का लिंक डालें।', true);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i>फोटो लाइव गैलरी में जोड़ें';
+        return;
+      }
+
+      const photoData = {
+        title,
+        tag,
+        url: finalImageUrl,
+        createdAt: Date.now()
+      };
+
+      if (state.db && state.user) {
+        try {
+          await addDoc(collection(state.db, 'artifacts', state.appId, 'public', 'data', 'photos'), photoData);
+          showToast('आपकी फोटो लाइव गैलरी में जुड़ गई है!');
+        } catch (err) {
+          console.error(err);
+          showToast('फोटो अपलोड विफल रही (फाइल बहुत बड़ी हो सकती है)।', true);
+        }
+      } else {
+        state.photos.unshift({ id: 'photo-' + Date.now(), ...photoData });
+        renderPhotos();
+        showToast('फोटो लाइव गैलरी में जोड़ दी गई है!');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i>फोटो लाइव गैलरी में जोड़ें';
+      e.target.reset();
+    };
+
+    // Add Service
+    window.handleAddService = async function(e) {
+      e.preventDefault();
+      const srv = {
+        name: document.getElementById('service-name').value.trim(),
+        rate: document.getElementById('service-rate').value.trim()
+      };
+      if (state.db && state.user) {
+        try {
+          await addDoc(collection(state.db, 'artifacts', state.appId, 'public', 'data', 'services'), srv);
+          showToast('नई सेवा जुड़ गई है!');
+        } catch (err) {
+          showToast('त्रुटि हुई।', true);
+        }
+      } else {
+        state.services.push({ id: 'srv-' + Date.now(), ...srv });
+        renderServices();
+        showToast('नई सेवा जुड़ गई है!');
+      }
+      e.target.reset();
+    };
+
+    // Delete Item (Scheme / Photo / Service)
+    window.deleteItem = async function(colName, id) {
+      if (state.db && state.user && !id.startsWith('default-') && !id.startsWith('photo-') && !id.startsWith('srv-')) {
+        try {
+          await deleteDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', colName, id));
+          showToast('आइटम हटा दिया गया है।');
+        } catch (err) {
+          showToast('हटाने में समस्या आई।', true);
+        }
+      } else {
+        state[colName] = state[colName].filter(item => item.id !== id);
+        renderAll();
+        showToast('आइटम हटा दिया गया है।');
+      }
+    };
+
+    // Change Admin PIN
+    window.updateAdminPin = async function() {
+      const newPin = document.getElementById('new-admin-pin').value.trim();
+      if (newPin.length < 4) {
+        showToast('कृपया कम से कम 4 अंकों का पिन डालें।', true);
+        return;
+      }
+      state.adminPin = newPin;
+      if (state.db && state.user) {
+        try {
+          await setDoc(doc(state.db, 'artifacts', state.appId, 'public', 'data', 'settings', 'config'), { adminPin: newPin }, { merge: true });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      document.getElementById('new-admin-pin').value = '';
+      showToast(`नया एडमिन पिन (${newPin}) सफलतापूर्वक सेव हो गया है!`);
+    };
+
+    // Lightbox Functions
+    window.openLightbox = function(url, title, tag) {
+      document.getElementById('lightbox-img').src = url;
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox-tag').textContent = tag;
+      const waMsg = encodeURIComponent(`नमस्ते जीवन जी, मुझे "${title}" के बारे में ऑर्डर / जानकारी चाहिए।`);
+      document.getElementById('lightbox-order-btn').href = `https://wa.me/919399778372?text=${waMsg}`;
+      document.getElementById('photo-lightbox').classList.remove('hidden');
+    };
+
+    window.closeLightbox = function() {
+      document.getElementById('photo-lightbox').classList.add('hidden');
+    };
+
+    // Start App
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
